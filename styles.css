@@ -1,0 +1,70 @@
+/* Buttons */
+.masthead-controls {
+  display: flex;
+  align-items: center;
+  margin-inline-end: var(--size-4-2);
+}
+
+.masthead-controls .masthead-controls-original {
+  width: auto;
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}
+
+.masthead-controls .masthead-controls-original.masthead-controls-changed {
+  color: var(--text-accent);
+}
+
+.masthead-controls .masthead-controls-separated {
+  position: relative;
+  margin-inline-start: var(--size-4-3);
+}
+
+.masthead-controls .masthead-controls-separated::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--size-4-3) / -2);
+  height: 16px;
+  border-inline-start: 1px solid var(--background-modifier-border);
+}
+
+.masthead-controls .clickable-icon[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* The values of the theme and of the app settings, read outside of the note content.
+   The content below multiplies them, so every theme keeps its own default. */
+.masthead-controls-view {
+  --masthead-controls-base-width: var(--file-line-width, 700px);
+  --masthead-controls-base-size: var(--font-text-size, 16px);
+  --masthead-controls-base-preferred: var(--font-preferred-size, var(--font-text-size, 16px));
+  --masthead-controls-base-table: var(--table-text-size);
+}
+
+.masthead-controls-zoomed {
+  --font-text-size: calc(var(--masthead-controls-base-size) * var(--masthead-controls-zoom));
+  --font-preferred-size: calc(var(--masthead-controls-base-preferred) * var(--masthead-controls-zoom));
+}
+
+.masthead-controls-table {
+  --table-text-size: calc(var(--masthead-controls-base-table) * var(--masthead-controls-zoom));
+}
+
+.masthead-controls-narrow {
+  --file-line-width: calc(var(--masthead-controls-base-width) * 0.814);
+}
+
+.masthead-controls-wide {
+  --file-line-width: calc(var(--masthead-controls-base-width) * 1.279);
+}
+
+.masthead-controls-full {
+  --file-line-width: 100%;
+}
+
+/* Also works when "Readable line length" is turned off */
+:is(.masthead-controls-narrow, .masthead-controls-wide, .masthead-controls-full) :is(.markdown-preview-sizer, .cm-sizer) {
+  max-width: var(--file-line-width);
+  margin-inline: auto;
+}

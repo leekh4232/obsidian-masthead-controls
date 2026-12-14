@@ -1,0 +1,10 @@
+{
+  "id": "masthead-controls",
+  "name": "Masthead Controls",
+  "version": "1.0.0",
+  "minAppVersion": "1.8.7",
+  "description": "Adjust note width, text size and light or dark mode from buttons at the top of each note.",
+  "author": "Lee Kwangho",
+  "authorUrl": "https://github.com/leekh4232",
+  "isDesktopOnly": false
+}
