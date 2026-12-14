@@ -67,6 +67,10 @@ The plugin contains no third-party code. The icons are drawn by Obsidian, which 
 
 고른 값은 읽기 보기와 편집 보기에 모두 적용되고, 다른 노트를 열거나 앱을 다시 켜도 유지됩니다. 보관함 파일이 아니라 기기에 보관함별로 저장됩니다.
 
+### 테마
+
+어떤 테마에서도 동작하며, 기본 넓이는 쓰고 있는 테마의 값을 따릅니다. 함께 만든 테마는 [Masthead](https://github.com/leekh4232/obsidian-masthead)입니다.
+
 ### 설치
 
 옵시디언 1.8.7 이상이 필요합니다.
