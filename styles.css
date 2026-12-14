@@ -68,3 +68,95 @@
   max-width: var(--file-line-width);
   margin-inline: auto;
 }
+
+/* Cover: the image property behind the title, in reading view */
+.masthead-controls-cover .markdown-reading-view {
+  container-type: inline-size;
+}
+
+.masthead-controls-cover .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > .mod-header {
+  /* Half of the text zoom, so that the title stays on the first screen */
+  --masthead-controls-cover-scale: calc((1 + var(--masthead-controls-zoom, 1)) / 2);
+  --inline-title-color: #ffffff;
+  --text-normal: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.88);
+  --text-faint: rgba(255, 255, 255, 0.7);
+  --icon-color: rgba(255, 255, 255, 0.78);
+  --link-color: #ffffff;
+  --tag-color: #ffffff;
+  --tag-color-hover: #ffffff;
+  --tag-background: rgba(255, 255, 255, 0.2);
+  --tag-background-hover: rgba(255, 255, 255, 0.32);
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  /* Grows when the text needs more room */
+  aspect-ratio: calc(40 / 21 / var(--masthead-controls-cover-scale));
+  margin-block: 24px 40px;
+  padding: 6.5rem clamp(1.25rem, 5cqi, 2.5rem) 1.25rem;
+  border-radius: 12px;
+  background: #141a2a var(--masthead-controls-cover) center / cover;
+  color: #ffffff;
+}
+
+/* At full width the cover would grow as tall as the window */
+.masthead-controls-cover.masthead-controls-full .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer > .mod-header {
+  aspect-ratio: auto;
+  min-height: calc(min(560px, 52.5cqi) * var(--masthead-controls-cover-scale));
+}
+
+/* A dark veil that starts above the title and follows the height of the text */
+.masthead-controls-cover .markdown-reading-view .mod-header > .inline-title {
+  position: relative;
+  margin: 0;
+  color: #ffffff;
+}
+
+/* Without the inline title the properties carry the veil */
+body:not(.show-inline-title) .masthead-controls-cover .markdown-reading-view .mod-header > .metadata-container {
+  position: relative;
+}
+
+.masthead-controls-cover .markdown-reading-view .mod-header > .inline-title::before,
+body:not(.show-inline-title) .masthead-controls-cover .markdown-reading-view .mod-header > .metadata-container::before {
+  content: "";
+  position: absolute;
+  inset: -6.5rem -3rem -100rem;
+  z-index: -1;
+  background: linear-gradient(transparent, rgba(13, 17, 32, 0.62) 6.5rem, rgba(13, 17, 32, 0.86) 24rem);
+  pointer-events: none;
+}
+
+.masthead-controls-cover .markdown-reading-view .mod-header > .metadata-container {
+  /* Themes set these on the container itself */
+  --metadata-label-text-color: rgba(255, 255, 255, 0.78);
+  --metadata-input-text-color: #ffffff;
+  --metadata-property-background-hover: transparent;
+  --metadata-property-background-active: transparent;
+
+  margin-block: 0.8rem 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.masthead-controls-cover .markdown-reading-view .mod-header .metadata-property[data-property-key="description"] {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.masthead-controls-cover .markdown-reading-view .mod-header .metadata-property .metadata-input-longtext {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Only the byline, the other properties stay visible while editing */
+.masthead-controls-cover .markdown-reading-view .mod-header :is(
+  .metadata-add-button,
+  .metadata-properties-heading,
+  .metadata-property:not([data-property-key="description"], [data-property-key="date"], [data-property-key="updated"], [data-property-key="tags"])
+) {
+  display: none;
+}

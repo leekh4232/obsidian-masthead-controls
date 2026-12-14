@@ -1,10 +1,14 @@
 'use strict';
 
-const { MarkdownView, Menu, Notice, Platform, Plugin, getLanguage, setTooltip } = require('obsidian');
+const { FuzzySuggestModal, MarkdownView, Menu, Notice, Platform, Plugin, getLanguage, setTooltip } = require('obsidian');
 
 const STORAGE_KEY = 'masthead-controls';
 const TOGGLE_COMMAND = 'theme:toggle-light-dark';
 const WIDTHS = ['narrow', 'default', 'wide', 'full'];
+// The properties Obsidian Publish also uses for the image of a note
+const COVER_PROPERTIES = ['image', 'cover'];
+const IMAGE_EXTENSIONS = ['avif', 'bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'];
+const isImage = (file) => IMAGE_EXTENSIONS.includes(file.extension.toLowerCase());
 const ZOOM = { min: 80, max: 160, step: 10, original: 100 };
 
 const TEXT = {
@@ -20,6 +24,8 @@ const TEXT = {
     larger: 'Increase text size',
     toggle: 'Toggle light or dark mode',
     controls: 'Reading controls',
+    chooseCover: 'Choose cover image',
+    searchImages: 'Search images in this vault…',
     unavailable: 'Change light or dark mode in Settings → Appearance.',
   },
   ko: {
@@ -34,9 +40,33 @@ const TEXT = {
     larger: '글자 크게',
     toggle: '라이트/다크 전환',
     controls: '읽기 화면 조절',
+    chooseCover: '표지 이미지 고르기',
+    searchImages: '보관함의 이미지 검색…',
     unavailable: '라이트/다크는 설정 → 모양에서 바꿔 주세요.',
   },
 };
+
+class CoverModal extends FuzzySuggestModal {
+  constructor(app, note, text) {
+    super(app);
+    this.note = note;
+    this.setPlaceholder(text.searchImages);
+  }
+
+  getItems() {
+    return this.app.vault.getFiles().filter(isImage);
+  }
+
+  getItemText(image) {
+    return image.path;
+  }
+
+  onChooseItem(image) {
+    this.app.fileManager.processFrontMatter(this.note, (frontmatter) => {
+      frontmatter.image = image.path;
+    });
+  }
+}
 
 module.exports = class MastheadControlsPlugin extends Plugin {
   onload() {
@@ -50,6 +80,10 @@ module.exports = class MastheadControlsPlugin extends Plugin {
       this.registerEvent(this.app.workspace.on('layout-change', () => this.update()));
       this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.update()));
       this.registerEvent(this.app.workspace.on('css-change', () => this.onCssChange()));
+      this.registerEvent(this.app.workspace.on('file-open', () => this.updateCovers()));
+      this.registerEvent(this.app.metadataCache.on('changed', () => this.updateCovers()));
+      // Images can be indexed after the note that uses them
+      this.registerEvent(this.app.metadataCache.on('resolved', () => this.updateCovers()));
       this.update();
       this.restoreMode();
     });
@@ -94,6 +128,15 @@ module.exports = class MastheadControlsPlugin extends Plugin {
     this.addCommand({ id: 'text-original', name: text.original, callback: () => this.setZoom(ZOOM.original) });
     this.addCommand({ id: 'text-larger', name: text.larger, callback: () => this.changeZoom(ZOOM.step) });
     this.addCommand({ id: 'toggle-mode', name: text.toggle, callback: () => this.toggleMode() });
+    this.addCommand({
+      id: 'choose-cover',
+      name: text.chooseCover,
+      checkCallback: (checking) => {
+        const note = this.app.workspace.getActiveViewOfType(MarkdownView)?.file;
+        if (note && !checking) new CoverModal(this.app, note, text).open();
+        return Boolean(note);
+      },
+    });
   }
 
   setWidth(width) {
@@ -173,6 +216,7 @@ module.exports = class MastheadControlsPlugin extends Plugin {
       this.updateButtons(controls);
       this.applyStyles(view);
     }
+    this.updateCovers();
   }
 
   applyToAll() {
@@ -200,7 +244,41 @@ module.exports = class MastheadControlsPlugin extends Plugin {
     view.containerEl.removeClass('masthead-controls-view');
     view.contentEl.removeClass('masthead-controls-zoomed', 'masthead-controls-table', ...WIDTHS.map((name) => `masthead-controls-${name}`));
     view.contentEl.setCssProps({ '--masthead-controls-zoom': '' });
+    this.setCover(view, '');
     this.remeasure(view);
+  }
+
+  // Cover: the image property of a note behind its title, in reading view
+
+  updateCovers() {
+    this.controls.forEach((_, view) => {
+      if (this.setCover(view, this.findCover(view.file))) this.remeasure(view);
+    });
+  }
+
+  findCover(file) {
+    const frontmatter = file && this.app.metadataCache.getFileCache(file)?.frontmatter;
+    if (!frontmatter) return '';
+    for (const name of COVER_PROPERTIES) {
+      const value = frontmatter[name]?.path ?? frontmatter[name];
+      if (typeof value !== 'string') continue;
+      // A path, [[link]] or ![[link|alias]] inside the vault. Web addresses are not loaded
+      const link = value.trim().replace(/^!?\[\[([^\]|#]+).*\]\]$/, '$1').replace(/^\//, '');
+      const image = this.app.metadataCache.getFirstLinkpathDest(link, file.path);
+      if (image && isImage(image)) {
+        return `url("${this.app.vault.getResourcePath(image)}")`;
+      }
+    }
+    return '';
+  }
+
+  /** Returns whether the cover changed. */
+  setCover(view, cover) {
+    const { contentEl } = view;
+    if (contentEl.style.getPropertyValue('--masthead-controls-cover') === cover) return false;
+    contentEl.toggleClass('masthead-controls-cover', cover !== '');
+    contentEl.setCssProps({ '--masthead-controls-cover': cover });
+    return true;
   }
 
   /** The editor and the reading view cache line and section heights. */

@@ -1,6 +1,6 @@
 # Masthead Controls
 
-Adjust note width, text size and light or dark mode from buttons at the top of each note.
+Adjust note width, text size and light or dark mode from buttons at the top of each note, and show an image behind its title.
 
 This is an unofficial plugin made by an individual. It is not affiliated with or endorsed by Obsidian.
 
@@ -22,6 +22,24 @@ On phones, one button opens a menu with all of these. Every action is also a com
 
 The choices apply to reading view and editing view, and are kept for the next note and the next start. They are stored on the device for each vault, not in your vault files.
 
+## Cover image
+
+Set the `image` property of a note to a picture in your vault, and reading view shows it behind the title. `cover` works too.
+
+```yaml
+---
+image: pictures/mountain.jpg
+---
+```
+
+- A path, `"[[mountain.jpg]]"` and `"![[mountain.jpg]]"` all work. Web addresses are not loaded
+- The command **Choose cover image** lists the pictures in your vault and writes the `image` property for you
+- On the cover, only `description`, `date`, `updated` and `tags` are shown. All properties are visible in editing view
+- Turn on **Show inline title** under **Settings → Appearance** to see the title
+- Larger text makes the cover taller
+
+Notes without an image look the same as before.
+
 ## Themes
 
 Works with any theme. The default width is the one your theme sets: narrow is about 0.8 times and wide is about 1.3 times that width. In the [Masthead](https://github.com/leekh4232/obsidian-masthead) theme this means 700, 860 and 1100 pixels.
@@ -39,7 +57,7 @@ Requires Obsidian 1.8.7 or later.
 - Obsidian has no public API for switching between light and dark mode. The button runs the app's own command "Toggle light/dark mode". If a later version removes that command, only this button stops working and a notice tells you to use the settings.
 - Changing the mode changes the app's own appearance setting. It stays as it is when you turn the plugin off. Width and text size return to the original.
 - If **Base color scheme** is set to adapt to the system, the plugin applies your last choice again on the next start. The choice is dropped when the system or the settings change the mode.
-- No network access, no telemetry, and no access to the contents of your notes.
+- No network access and no telemetry. The plugin reads only the `image` and `cover` properties of open notes, and changes a note only when you run **Choose cover image**.
 
 ## License
 
@@ -51,7 +69,7 @@ The plugin contains no third-party code. The icons are drawn by Obsidian, which 
 
 ## 한국어
 
-노트 위쪽의 단추로 본문 넓이, 글자 크기, 라이트/다크를 바꾸는 플러그인입니다.
+노트 위쪽의 단추로 본문 넓이, 글자 크기, 라이트/다크를 바꾸고, 제목 뒤에 표지 이미지를 보여 주는 플러그인입니다.
 
 개인이 만든 비공식 플러그인입니다. Obsidian과 제휴하거나 보증받지 않았습니다.
 
@@ -66,6 +84,18 @@ The plugin contains no third-party code. The icons are drawn by Obsidian, which 
 휴대폰에서는 단추 하나를 누르면 같은 기능이 메뉴로 나옵니다. 모든 동작이 명령으로도 있어 단축키를 정할 수 있습니다.
 
 고른 값은 읽기 보기와 편집 보기에 모두 적용되고, 다른 노트를 열거나 앱을 다시 켜도 유지됩니다. 보관함 파일이 아니라 기기에 보관함별로 저장됩니다.
+
+### 표지 이미지
+
+노트의 `image` 속성에 보관함의 이미지를 적으면 읽기 보기에서 제목 뒤에 표지로 보입니다. `cover` 속성도 됩니다.
+
+- 경로, `"[[mountain.jpg]]"`, `"![[mountain.jpg]]"`를 모두 쓸 수 있습니다. 웹 주소는 불러오지 않습니다
+- **표지 이미지 고르기** 명령을 실행하면 보관함의 이미지를 골라 `image` 속성에 넣을 수 있습니다
+- 표지에는 `description`, `date`, `updated`, `tags`만 보이고, 나머지 속성은 편집 보기에서 보입니다
+- 제목을 보려면 **설정 → 모양**에서 노트 안에 제목을 표시하는 설정을 켭니다
+- 글자를 키우면 표지도 높아집니다
+
+이미지가 없는 노트는 전과 같습니다.
 
 ### 테마
 
@@ -84,7 +114,7 @@ The plugin contains no third-party code. The icons are drawn by Obsidian, which 
 - 옵시디언에는 라이트/다크를 바꾸는 공개 API가 없어 앱에 있는 명령을 대신 실행합니다. 나중에 이 명령이 없어지면 이 단추만 동작하지 않고, 설정에서 바꾸라는 안내가 나옵니다.
 - 라이트/다크는 앱의 모양 설정을 바꾸는 것이라 플러그인을 꺼도 그대로 남습니다. 넓이와 글자 크기는 원래대로 돌아갑니다.
 - 기본 색상을 시스템 설정에 맞춰 두었다면 다음에 켤 때 마지막 선택을 다시 적용합니다. 시스템이나 설정에서 모드가 바뀌면 그 선택은 지워집니다.
-- 네트워크에 접속하지 않고, 정보를 수집하지 않으며, 노트 내용을 읽지 않습니다.
+- 네트워크에 접속하지 않고 정보를 수집하지 않습니다. 열린 노트의 `image`와 `cover` 속성만 읽으며, **표지 이미지 고르기**를 실행할 때만 노트를 고칩니다.
 
 ### 라이선스
 
