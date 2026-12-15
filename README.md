@@ -40,6 +40,12 @@ image: pictures/mountain.jpg
 
 Notes without an image look the same as before.
 
+## File explorer
+
+Opening a top-level folder closes the other top-level folders. Folders inside them stay as they are. **Expand all** still opens everything.
+
+This is on by default. Turn off **Close other top-level folders** in the plugin settings to keep several folders open.
+
 ## Themes
 
 Works with any theme. The default width is the one your theme sets: narrow is about 0.8 times and wide is about 1.3 times that width. In the [Masthead](https://github.com/leekh4232/obsidian-masthead) theme this means 700, 860 and 1100 pixels.
@@ -55,6 +61,7 @@ Requires Obsidian 1.8.7 or later.
 ## Good to know
 
 - Obsidian has no public API for switching between light and dark mode. The button runs the app's own command "Toggle light/dark mode". If a later version removes that command, only this button stops working and a notice tells you to use the settings.
+- Obsidian has no public API for closing folders in the file explorer either. If a later version changes the file explorer, folders may simply stop closing by themselves.
 - Changing the mode changes the app's own appearance setting. It stays as it is when you turn the plugin off. Width and text size return to the original.
 - If **Base color scheme** is set to adapt to the system, the plugin applies your last choice again on the next start. The choice is dropped when the system or the settings change the mode.
 - No network access and no telemetry. The plugin reads only the `image` and `cover` properties of open notes, and changes a note only when you run **Choose cover image**.
@@ -97,6 +104,12 @@ The plugin contains no third-party code. The icons are drawn by Obsidian, which 
 
 이미지가 없는 노트는 전과 같습니다.
 
+### 파일 탐색기
+
+맨 위 단계의 폴더를 열면 같은 단계의 다른 폴더가 닫힙니다. 그 안의 폴더는 그대로입니다. **모두 펼치기**는 전처럼 모든 폴더를 엽니다.
+
+처음부터 켜져 있습니다. 여러 폴더를 함께 열어 두려면 플러그인 설정에서 **다른 1단계 폴더 닫기**를 끕니다.
+
 ### 테마
 
 어떤 테마에서도 동작하며, 기본 넓이는 쓰고 있는 테마의 값을 따릅니다. 함께 만든 테마는 [Masthead](https://github.com/leekh4232/obsidian-masthead)입니다.
@@ -112,6 +125,7 @@ The plugin contains no third-party code. The icons are drawn by Obsidian, which 
 ### 알아 둘 점
 
 - 옵시디언에는 라이트/다크를 바꾸는 공개 API가 없어 앱에 있는 명령을 대신 실행합니다. 나중에 이 명령이 없어지면 이 단추만 동작하지 않고, 설정에서 바꾸라는 안내가 나옵니다.
+- 파일 탐색기의 폴더를 닫는 공개 API도 없어 앱 내부의 폴더 항목을 씁니다. 나중에 탐색기 구조가 바뀌면 다른 폴더가 자동으로 닫히지 않을 수 있습니다.
 - 라이트/다크는 앱의 모양 설정을 바꾸는 것이라 플러그인을 꺼도 그대로 남습니다. 넓이와 글자 크기는 원래대로 돌아갑니다.
 - 기본 색상을 시스템 설정에 맞춰 두었다면 다음에 켤 때 마지막 선택을 다시 적용합니다. 시스템이나 설정에서 모드가 바뀌면 그 선택은 지워집니다.
 - 네트워크에 접속하지 않고 정보를 수집하지 않습니다. 열린 노트의 `image`와 `cover` 속성만 읽으며, **표지 이미지 고르기**를 실행할 때만 노트를 고칩니다.

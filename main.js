@@ -1,6 +1,6 @@
 'use strict';
 
-const { FuzzySuggestModal, MarkdownView, Menu, Notice, Platform, Plugin, getLanguage, setTooltip } = require('obsidian');
+const { FuzzySuggestModal, MarkdownView, Menu, Notice, Platform, Plugin, PluginSettingTab, Setting, TFolder, getLanguage, setTooltip } = require('obsidian');
 
 const STORAGE_KEY = 'masthead-controls';
 const TOGGLE_COMMAND = 'theme:toggle-light-dark';
@@ -27,6 +27,8 @@ const TEXT = {
     chooseCover: 'Choose cover image',
     searchImages: 'Search images in this vault…',
     unavailable: 'Change light or dark mode in Settings → Appearance.',
+    closeFolders: 'Close other top-level folders',
+    closeFoldersDesc: 'When you open a top-level folder in the file explorer, the other top-level folders close. Folders inside them do not change. Kept on this device only.',
   },
   ko: {
     narrow: '좁게',
@@ -43,6 +45,8 @@ const TEXT = {
     chooseCover: '표지 이미지 고르기',
     searchImages: '보관함의 이미지 검색…',
     unavailable: '라이트/다크는 설정 → 모양에서 바꿔 주세요.',
+    closeFolders: '다른 1단계 폴더 닫기',
+    closeFoldersDesc: '파일 탐색기에서 맨 위 단계의 폴더를 열면 같은 단계의 다른 폴더를 닫습니다. 그 안의 폴더는 바뀌지 않습니다. 이 기기에만 저장됩니다.',
   },
 };
 
@@ -68,12 +72,35 @@ class CoverModal extends FuzzySuggestModal {
   }
 }
 
+class ControlsSettingTab extends PluginSettingTab {
+  constructor(app, plugin) {
+    super(app, plugin);
+    this.plugin = plugin;
+  }
+
+  display() {
+    const { containerEl, plugin } = this;
+    containerEl.empty();
+    new Setting(containerEl)
+      .setName(plugin.text.closeFolders)
+      .setDesc(plugin.text.closeFoldersDesc)
+      .addToggle((toggle) =>
+        toggle.setValue(plugin.preferences.closeFolders).onChange((value) => {
+          plugin.preferences.closeFolders = value;
+          plugin.savePreferences();
+        }),
+      );
+  }
+}
+
 module.exports = class MastheadControlsPlugin extends Plugin {
   onload() {
     this.text = TEXT[getLanguage()] ?? TEXT.en;
     this.controls = new Map();
+    this.explorers = new Map();
     this.loadPreferences();
     this.addCommands();
+    this.addSettingTab(new ControlsSettingTab(this.app, this));
 
     this.app.workspace.onLayoutReady(() => {
       this.lastDark = this.isDark();
@@ -95,6 +122,8 @@ module.exports = class MastheadControlsPlugin extends Plugin {
       this.clearStyles(view);
     }
     this.controls.clear();
+    this.explorers.forEach(({ observer }) => observer.disconnect());
+    this.explorers.clear();
     // Without the plugin the app alone decides the mode
     this.preferences.dark = null;
     this.savePreferences();
@@ -108,6 +137,7 @@ module.exports = class MastheadControlsPlugin extends Plugin {
       width: WIDTHS.includes(saved.width) ? saved.width : 'default',
       zoom: saved.zoom >= ZOOM.min && saved.zoom <= ZOOM.max ? saved.zoom : ZOOM.original,
       dark: typeof saved.dark === 'boolean' ? saved.dark : null,
+      closeFolders: saved.closeFolders !== false,
     };
   }
 
@@ -217,6 +247,7 @@ module.exports = class MastheadControlsPlugin extends Plugin {
       this.applyStyles(view);
     }
     this.updateCovers();
+    this.updateExplorers();
   }
 
   applyToAll() {
@@ -285,6 +316,54 @@ module.exports = class MastheadControlsPlugin extends Plugin {
   remeasure(view) {
     view.editor?.refresh();
     view.onResize();
+  }
+
+  // File explorer: opening a top-level folder closes the other ones
+
+  updateExplorers() {
+    const views = new Set(this.app.workspace.getLeavesOfType('file-explorer').map((leaf) => leaf.view));
+    for (const [view, { observer }] of this.explorers) {
+      if (views.has(view)) continue;
+      observer.disconnect();
+      this.explorers.delete(view);
+    }
+    for (const view of views) {
+      // The public API has no access to the folders. A view without them is left alone
+      if (this.explorers.has(view) || !view.fileItems) continue;
+      const observer = new MutationObserver(() => this.closeOtherFolders(view));
+      // childList: a folder outside of the visible part is only added to the page later
+      observer.observe(view.containerEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      this.explorers.set(view, { observer, open: new Set(this.findOpenFolders(view)) });
+    }
+  }
+
+  findOpenFolders(view) {
+    return this.app.vault
+      .getRoot()
+      .children.filter((file) => file instanceof TFolder)
+      .map((folder) => view.fileItems[folder.path])
+      .filter((item) => item?.collapsed === false && typeof item.setCollapsed === 'function');
+  }
+
+  closeOtherFolders(view) {
+    const explorer = this.explorers.get(view);
+    if (!explorer) return;
+    const open = this.findOpenFolders(view);
+    const opened = open.filter((item) => !explorer.open.has(item));
+    explorer.open = new Set(open);
+    // Several at once come from "Expand all". While dragging, the list must not move under the pointer
+    if (!this.preferences.closeFolders || opened.length !== 1 || document.body.hasClass('is-grabbing')) return;
+
+    const [current] = opened;
+    const top = () => current.el?.getBoundingClientRect().top ?? 0;
+    const before = top();
+    for (const item of open) {
+      if (item !== current) item.setCollapsed(true, false);
+    }
+    explorer.open = new Set(opened);
+    // Keep the opened folder in its place when a folder above it closes
+    const scroller = view.containerEl.querySelector('.nav-files-container');
+    if (scroller) scroller.scrollTop += top() - before;
   }
 
   // Buttons
